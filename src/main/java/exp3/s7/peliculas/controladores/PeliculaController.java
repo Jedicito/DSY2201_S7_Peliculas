@@ -1,13 +1,12 @@
 package exp3.s7.peliculas.controladores;
 
+import exp3.s7.peliculas.dto.PeliculaDTO;
+import exp3.s7.peliculas.servicios.PeliculaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import exp3.s7.peliculas.dto.PeliculaDTO;
 import exp3.s7.peliculas.dto.PeliculaRequest;
-import exp3.s7.peliculas.servicios.PeliculaService;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -26,9 +25,11 @@ public class PeliculaController {
     @GetMapping
     public List<PeliculaDTO> listarPeliculas() {
         List<PeliculaDTO> peliculas = service.listarPeliculas();
-        peliculas.forEach(p ->
-            p.add(linkTo(methodOn(PeliculaController.class).buscarPorId(p.getId())).withSelfRel())
-        );
+        peliculas.forEach(p -> {
+            p.add(linkTo(methodOn(PeliculaController.class).buscarPorId(p.getId())).withSelfRel());
+            p.add(linkTo(methodOn(PeliculaController.class).modificarPelicula(p.getId(), null)).withRel("modificar"));
+            p.add(linkTo(methodOn(PeliculaController.class).eliminarPelicula(p.getId())).withRel("eliminar"));
+        });
         return peliculas;
     }
 
@@ -47,6 +48,8 @@ public class PeliculaController {
         }
         pelicula.add(linkTo(methodOn(PeliculaController.class).buscarPorId(id)).withSelfRel());
         pelicula.add(linkTo(methodOn(PeliculaController.class).listarPeliculas()).withRel("todas"));
+        pelicula.add(linkTo(methodOn(PeliculaController.class).modificarPelicula(id, null)).withRel("modificar"));
+        pelicula.add(linkTo(methodOn(PeliculaController.class).eliminarPelicula(id)).withRel("eliminar"));
         return ResponseEntity.ok(pelicula);
     }
 
@@ -65,6 +68,8 @@ public class PeliculaController {
         }
         creada.add(linkTo(methodOn(PeliculaController.class).buscarPorId(creada.getId())).withSelfRel());
         creada.add(linkTo(methodOn(PeliculaController.class).listarPeliculas()).withRel("todas"));
+        creada.add(linkTo(methodOn(PeliculaController.class).modificarPelicula(creada.getId(), null)).withRel("modificar"));
+        creada.add(linkTo(methodOn(PeliculaController.class).eliminarPelicula(creada.getId())).withRel("eliminar"));
         return ResponseEntity.status(HttpStatus.CREATED).body(creada);
     }
 
@@ -83,6 +88,7 @@ public class PeliculaController {
         }
         modificada.add(linkTo(methodOn(PeliculaController.class).buscarPorId(id)).withSelfRel());
         modificada.add(linkTo(methodOn(PeliculaController.class).listarPeliculas()).withRel("todas"));
+        modificada.add(linkTo(methodOn(PeliculaController.class).eliminarPelicula(id)).withRel("eliminar"));
         return ResponseEntity.ok(modificada);
     }
 
